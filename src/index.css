@@ -1,0 +1,205 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* SheetBoard design tokens
+ * Light + dark themes selected via html[data-theme="dark"] or .dark class.
+ * Accent palette swapped via html[data-accent="indigo|teal|violet|graphite"].
+ * Density via html[data-density="compact|regular|comfy"].
+ *
+ * Two namespaces live here:
+ *   --background, --foreground, --primary, ... (HSL channels)  → shadcn primitives
+ *   --sb-bg, --sb-surface, --sb-brand, ... (direct CSS colors) → SheetBoard utilities
+ */
+
+@layer base {
+  :root {
+    /* shadcn semantic — HSL channels, mapped onto SheetBoard palette */
+    --background: 0 0% 98%;
+    --foreground: 0 0% 4%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 4%;
+    --primary: 239 84% 67%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 0 0% 4%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 3% 38%;
+    --accent: 240 5% 96%;
+    --accent-foreground: 0 0% 4%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 239 84% 67%;
+    --radius: 0.5rem;
+
+    /* SheetBoard tokens — direct values, preserved verbatim from the prototype */
+    --sb-bg: #fafafa;
+    --sb-surface: #ffffff;
+    --sb-surface-2: #f4f4f5;
+    --sb-surface-hover: #f4f4f5;
+    --sb-border: rgba(0, 0, 0, 0.08);
+    --sb-border-strong: rgba(0, 0, 0, 0.14);
+    --sb-overlay: rgba(15, 15, 15, 0.36);
+
+    --sb-text: rgba(10, 10, 10, 1);
+    --sb-text-2: rgba(10, 10, 10, 0.62);
+    --sb-text-3: rgba(10, 10, 10, 0.42);
+
+    --sb-brand: #6366f1;
+    --sb-brand-hover: #5258e6;
+    --sb-brand-soft: rgba(99, 102, 241, 0.1);
+    --sb-brand-ring: rgba(99, 102, 241, 0.32);
+    --sb-on-brand: #ffffff;
+
+    --sb-sem-backlog: #71717a;
+    --sb-sem-progress: #d97706;
+    --sb-sem-done: #16a34a;
+    --sb-sem-c4: #0ea5e9;
+    --sb-sem-c5: #a855f7;
+    --sb-sem-c6: #ec4899;
+    --sb-sem-backlog-soft: rgba(113, 113, 122, 0.1);
+    --sb-sem-progress-soft: rgba(217, 119, 6, 0.12);
+    --sb-sem-done-soft: rgba(22, 163, 74, 0.12);
+
+    --sb-elev-1: 0 1px 0 rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.04);
+    --sb-elev-2: 0 1px 0 rgba(0, 0, 0, 0.04), 0 6px 24px rgba(0, 0, 0, 0.08);
+    --sb-elev-3: 0 10px 40px rgba(0, 0, 0, 0.18);
+
+    --sb-pad-card: 14px;
+    --sb-gap-stack: 8px;
+  }
+
+  .dark,
+  html[data-theme="dark"] {
+    --background: 0 0% 4%;
+    --foreground: 0 0% 96%;
+    --card: 0 0% 9%;
+    --card-foreground: 0 0% 96%;
+    --popover: 0 0% 9%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 239 84% 67%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 62%;
+    --accent: 0 0% 12%;
+    --accent-foreground: 0 0% 96%;
+    --destructive: 0 70% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 16%;
+    --input: 0 0% 16%;
+    --ring: 239 84% 67%;
+
+    --sb-bg: #0a0a0a;
+    --sb-surface: #161616;
+    --sb-surface-2: #1e1e1e;
+    --sb-surface-hover: #1e1e1e;
+    --sb-border: rgba(255, 255, 255, 0.08);
+    --sb-border-strong: rgba(255, 255, 255, 0.14);
+    --sb-overlay: rgba(0, 0, 0, 0.6);
+
+    --sb-text: rgba(255, 255, 255, 0.96);
+    --sb-text-2: rgba(255, 255, 255, 0.62);
+    --sb-text-3: rgba(255, 255, 255, 0.42);
+
+    --sb-sem-c4: #38bdf8;
+    --sb-sem-c5: #c084fc;
+    --sb-sem-c6: #f472b6;
+
+    --sb-elev-1: 0 1px 0 rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.5);
+    --sb-elev-2: 0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 28px rgba(0, 0, 0, 0.55);
+    --sb-elev-3: 0 16px 48px rgba(0, 0, 0, 0.7);
+  }
+
+  html[data-accent="teal"] {
+    --sb-brand: #0f766e;
+    --sb-brand-hover: #0c655e;
+    --sb-brand-soft: rgba(15, 118, 110, 0.1);
+    --sb-brand-ring: rgba(15, 118, 110, 0.32);
+    --primary: 175 78% 26%;
+    --ring: 175 78% 26%;
+  }
+  html[data-accent="violet"] {
+    --sb-brand: #7c3aed;
+    --sb-brand-hover: #6d2dd6;
+    --sb-brand-soft: rgba(124, 58, 237, 0.1);
+    --sb-brand-ring: rgba(124, 58, 237, 0.32);
+    --primary: 263 84% 58%;
+    --ring: 263 84% 58%;
+  }
+  html[data-accent="graphite"] {
+    --sb-brand: #27272a;
+    --sb-brand-hover: #18181b;
+    --sb-brand-soft: rgba(39, 39, 42, 0.08);
+    --sb-brand-ring: rgba(39, 39, 42, 0.28);
+    --primary: 240 6% 16%;
+    --ring: 240 6% 16%;
+  }
+  html[data-theme="dark"][data-accent="graphite"] {
+    --sb-brand: #e4e4e7;
+    --sb-brand-hover: #f4f4f5;
+    --sb-brand-soft: rgba(228, 228, 231, 0.1);
+    --sb-brand-ring: rgba(228, 228, 231, 0.28);
+    --sb-on-brand: #0a0a0a;
+    --primary: 240 5% 90%;
+    --primary-foreground: 0 0% 4%;
+    --ring: 240 5% 90%;
+  }
+
+  html[data-density="compact"] { --sb-pad-card: 10px; --sb-gap-stack: 6px; }
+  html[data-density="regular"] { --sb-pad-card: 14px; --sb-gap-stack: 8px; }
+  html[data-density="comfy"]   { --sb-pad-card: 18px; --sb-gap-stack: 12px; }
+}
+
+@layer base {
+  * { @apply border-border; }
+  html,
+  body {
+    background: var(--sb-bg);
+    color: var(--sb-text);
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+      Roboto, sans-serif;
+    font-feature-settings: "cv11", "ss01", "cv02";
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--sb-brand-soft);
+    color: var(--sb-text);
+  }
+}
+
+@layer utilities {
+  .sb-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(127, 127, 127, 0.3) transparent;
+  }
+  .sb-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+  .sb-scroll::-webkit-scrollbar-thumb {
+    background: rgba(127, 127, 127, 0.25);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  .sb-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(127, 127, 127, 0.45);
+    background-clip: content-box;
+    border: 3px solid transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sb-anim {
+      transition: background-color 150ms ease-out, color 150ms ease-out,
+        border-color 150ms ease-out, transform 150ms ease-out,
+        opacity 150ms ease-out, box-shadow 150ms ease-out;
+    }
+  }
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="#fafafa"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="#0a0a0a"
+    />
+    <title>SheetBoard</title>
+    <meta
+      name="description"
+      content="A Kanban board where every board is a Google Sheet you own. No server — your data stays in your Drive."
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="SheetBoard" />
+    <meta
+      property="og:description"
+      content="A Kanban board where every board is a Google Sheet you own. No server — your data stays in your Drive."
+    />
+    <!-- og:image: replace with an absolute https URL to a 1200x630 PNG before launch. -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SheetBoard" />
+    <meta
+      name="twitter:description"
+      content="A Kanban board where every board is a Google Sheet you own."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"
+    />
+
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <script>
+      // Apply theme before first paint to avoid FOUC.
+      (function () {
+        try {
+          var stored = localStorage.getItem("sb:theme");
+          var prefersDark = window.matchMedia(
+            "(prefers-color-scheme: dark)"
+          ).matches;
+          var theme = stored || (prefersDark ? "dark" : "light");
+          document.documentElement.dataset.theme = theme;
+          var accent = localStorage.getItem("sb:accent") || "indigo";
+          document.documentElement.dataset.accent = accent;
+        } catch (_) {
+          document.documentElement.dataset.theme = "light";
+          document.documentElement.dataset.accent = "indigo";
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
