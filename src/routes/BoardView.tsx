@@ -14,14 +14,13 @@ import { useQueryClient } from "@tanstack/react-query"
 import {
   AlertCircle,
   ExternalLink,
+  FolderOpen,
   Loader2,
-  MoreHorizontal,
-  Plus,
   Settings2,
   Share2,
 } from "lucide-react"
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react"
-import { Link, useParams } from "react-router-dom"
+import { Link, useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
 import { Column } from "@/components/board/Column"
 import { SchemaWarning } from "@/components/board/SchemaWarning"
@@ -49,14 +48,9 @@ const ShareDialog = lazy(() =>
   }))
 )
 import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { boardQueryKey, useBoard } from "@/hooks/useBoard"
 import { useBoardsIndex } from "@/hooks/useBoardsIndex"
+import { useGooglePicker } from "@/hooks/useGooglePicker"
 import {
   useCreateTask,
   useDeleteTask,
@@ -78,6 +72,7 @@ import type { ColumnId, Task, TaskRow } from "@/types/task"
 
 export default function BoardView() {
   const { id = "" } = useParams<{ id: string }>()
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { boards, touchBoard, removeBoard, renameBoard, setBoardColumns } =
     useBoardsIndex()
@@ -89,10 +84,10 @@ export default function BoardView() {
   const deleteTask = useDeleteTask(id)
   const moveTask = useMoveTask(id)
   const rebalance = useRebalanceColumn(id)
+  const { openPicker, isAvailable: pickerAvailable } = useGooglePicker()
 
   const openTaskId = useUIStore((s) => s.openTaskId)
   const openTask = useUIStore((s) => s.openTask)
-  const openQuickAdd = useUIStore((s) => s.openQuickAdd)
   const setDragging = useUIStore((s) => s.setDragging)
 
   const [activeId, setActiveId] = useState<string | null>(null)
@@ -305,11 +300,53 @@ export default function BoardView() {
 
   const title = board.data?.title ?? entry.title
 
+  // A board that won't load at all. With the drive.file scope a 404 usually
+  // means the app's per-file grant for this sheet is missing (picked before
+  // setAppId, different Google account, or the sheet was deleted) — the fix
+  // is to re-pick it in the Picker, which re-establishes the grant.
+  if (board.isError && !board.data) {
+    return (
+      <BoardLoadError
+        sheetId={entry.sheetId}
+        title={entry.title}
+        message={
+          board.error instanceof Error
+            ? board.error.message
+            : "Could not load this sheet"
+        }
+        canReconnect={pickerAvailable}
+        onReconnect={async () => {
+          try {
+            const picked = await openPicker()
+            if (!picked) return
+            if (picked.sheetId !== entry.sheetId) {
+              navigate(`/board/${picked.sheetId}`)
+              return
+            }
+            await board.refetch()
+            toast.success("Reconnected to the sheet")
+          } catch (e) {
+            toast.error(
+              e instanceof Error ? e.message : "Could not open the Picker"
+            )
+          }
+        }}
+        onRetry={() => board.refetch()}
+        onRemove={() => {
+          removeBoard(entry.sheetId)
+          navigate("/boards")
+        }}
+      />
+    )
+  }
+
   return (
-    <div className="px-6 py-6">
-      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-        <div>
-          <h1 className="text-22 font-medium tracking-tight">{title}</h1>
+    <div className="px-4 py-6 sm:px-6">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="truncate text-22 font-medium tracking-tight">
+            {title}
+          </h1>
           <p className="mt-1 text-13 text-text-2">
             {board.isLoading && !board.data
               ? "Loading tasks…"
@@ -318,51 +355,38 @@ export default function BoardView() {
                 }`}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => openQuickAdd()}
-          >
-            <Plus className="mr-2 h-4 w-4" strokeWidth={1.5} />
-            Quick add
-            <kbd className="ml-2 rounded-sb-sm border border-sb-border bg-surface-2 px-1.5 py-0.5 text-13 tabular-nums">
-              ⌘K
-            </kbd>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
+            aria-label="Share board"
             onClick={() => setShareOpen(true)}
           >
-            <Share2 className="mr-2 h-4 w-4" strokeWidth={1.5} />
-            Share
+            <Share2 className="h-4 w-4" strokeWidth={1.5} />
+            <span className="hidden sm:inline">Share</span>
           </Button>
           <Button variant="outline" asChild size="sm">
             <a
               href={`https://docs.google.com/spreadsheets/d/${entry.sheetId}/edit`}
               target="_blank"
               rel="noreferrer"
+              aria-label="Open in Google Sheets"
             >
-              <ExternalLink className="mr-2 h-4 w-4" strokeWidth={1.5} />
-              Open in Google Sheets
+              <ExternalLink className="h-4 w-4" strokeWidth={1.5} />
+              <span className="hidden sm:inline">Open in Sheets</span>
             </a>
           </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="icon" aria-label="Board options">
-                <MoreHorizontal className="h-4 w-4" strokeWidth={1.5} />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => setManageOpen(true)}>
-                <Settings2 className="mr-2 h-4 w-4" strokeWidth={1.5} />
-                Manage columns
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-label="Modify columns"
+            onClick={() => setManageOpen(true)}
+          >
+            <Settings2 className="h-4 w-4" strokeWidth={1.5} />
+            <span className="hidden sm:inline">Modify columns</span>
+          </Button>
         </div>
       </div>
 
@@ -409,17 +433,18 @@ export default function BoardView() {
           onDragEnd={handleDragEnd}
           onDragCancel={handleDragCancel}
         >
-          <div className="-mx-6 overflow-x-auto px-6 pb-2 sb-scroll">
-            <div
-              className="grid gap-4"
-              style={{
-                gridTemplateColumns: `repeat(${Math.max(
-                  1,
-                  columns.length
-                )}, minmax(260px, 1fr))`,
-              }}
-            >
-              {columns.map((col, idx) => (
+          <div
+            className="grid gap-3 pb-2 sm:gap-4"
+            style={{
+              // min(100%, 260px) collapses the min track to full width on
+              // narrow screens (exactly one column, never a horizontal
+              // scrollbar) and is 260px on wider ones, so columns wrap onto
+              // the next row instead of overflowing — no x-scroll on any size.
+              gridTemplateColumns:
+                "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
+            }}
+          >
+            {columns.map((col, idx) => (
               <Column
                 key={col.id}
                 id={col.id}
@@ -442,7 +467,6 @@ export default function BoardView() {
                 }}
               />
             ))}
-            </div>
           </div>
           <DragOverlay>
             {activeTask ? (
@@ -517,6 +541,70 @@ function UnknownBoard({
         </p>
         <div className="mt-4 flex justify-center gap-2">
           <Button variant="outline" asChild>
+            <Link to="/boards">Back to boards</Link>
+          </Button>
+          <Button variant="ghost" onClick={onRemove}>
+            Remove from your boards
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function BoardLoadError({
+  sheetId,
+  title,
+  message,
+  canReconnect,
+  onReconnect,
+  onRetry,
+  onRemove,
+}: {
+  sheetId: string
+  title: string
+  message: string
+  canReconnect: boolean
+  onReconnect: () => void
+  onRetry: () => void
+  onRemove: () => void
+}) {
+  return (
+    <div className="mx-auto grid min-h-[60vh] max-w-md place-items-center px-4">
+      <div className="text-center">
+        <AlertCircle
+          className="mx-auto h-8 w-8 text-destructive"
+          strokeWidth={1.5}
+        />
+        <h1 className="mt-3 text-16 font-medium">Couldn't open "{title}"</h1>
+        <p className="mt-1 text-13 text-text-2">{message}</p>
+        <p className="mt-2 text-13 text-text-3">
+          SheetBoard only gets access to sheets you explicitly grant it. If you
+          can open this sheet in Google Sheets but not here, re-pick it below to
+          reconnect — otherwise it may have been deleted or belongs to a
+          different Google account.
+        </p>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {canReconnect && (
+            <Button type="button" onClick={onReconnect}>
+              <FolderOpen className="h-4 w-4" strokeWidth={1.5} />
+              Reconnect this sheet
+            </Button>
+          )}
+          <Button type="button" variant="outline" onClick={onRetry}>
+            Try again
+          </Button>
+          <Button variant="outline" asChild>
+            <a
+              href={`https://docs.google.com/spreadsheets/d/${sheetId}/edit`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <ExternalLink className="h-4 w-4" strokeWidth={1.5} />
+              Open in Sheets
+            </a>
+          </Button>
+          <Button variant="ghost" asChild>
             <Link to="/boards">Back to boards</Link>
           </Button>
           <Button variant="ghost" onClick={onRemove}>
