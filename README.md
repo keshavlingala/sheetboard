@@ -5,6 +5,9 @@ backend and no database — SheetBoard is a static single-page app that talks
 directly to the Google Sheets API from your browser. Your access token never
 leaves the tab; your data never leaves your Google Drive.
 
+- **Live demo:** https://sheetbo.web.app
+- **Write-up:** https://keshav.codes/sheetboard/
+
 > _Screenshot placeholder — drop a board screenshot here before launch._
 
 - **Frontend-only.** Vite + React 19 + TypeScript, deployed as static files.
